@@ -85,7 +85,7 @@ struct Settings: View {
                     Text("If a site breaks, hold the address to allow ads there.")
                 }
 
-                Section {
+                if Sync.available { Section {
                     Toggle("Sync with iCloud", isOn: $prefs.sync).tint(.green)
                     if prefs.sync {
                         Toggle("Pins from the Mac", isOn: Binding(
@@ -109,7 +109,7 @@ struct Settings: View {
                     }
                 } footer: {
                     Text("Tabs, pins, bookmarks and settings, end-to-end encrypted in your own iCloud. Never private tabs.")
-                }
+                } }
 
                 Section {
                     Toggle("Handoff", isOn: $prefs.handoff).tint(.green)

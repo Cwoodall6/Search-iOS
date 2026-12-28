@@ -23,7 +23,7 @@ struct Welcome: View {
              words: "Swipe a tab left to close it. Hold it to pin it, bookmark it, or move it."),
         Step(id: 3, symbol: "macbook.and.iphone", title: "With your Mac",
              words: "Your open tabs, pins and bookmarks follow you between Search on your iPhone and on your Mac, through your own iCloud. Turn on Sync with iCloud on the Mac too."),
-    ]
+    ].filter { $0.id != 3 || Sync.available }
 
     var body: some View {
         VStack(spacing: 0) {

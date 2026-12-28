@@ -73,6 +73,19 @@ final class Sync: NSObject, ObservableObject {
     static let shared = Sync()
 
     static let containerID = "iCloud.com.officecommun.search"
+
+    /// This build may use iCloud: it carries the container's entitlement.
+    /// Built with ICLOUD_SYNC, which goes with the iCloud keys in the
+    /// entitlements file, as DEFAULT_BROWSER goes with the browser one.
+    /// Without it nothing here touches CloudKit, which stops the app when
+    /// asked for a container the build has no right to.
+    static var available: Bool {
+        #if ICLOUD_SYNC
+        return true
+        #else
+        return false
+        #endif
+    }
     static let zoneID = CKRecordZone.ID(zoneName: "Search", ownerName: CKCurrentUserDefaultName)
     /// The Mac's first space, whose pins are the ones there were before spaces.
     static let firstSpace = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
@@ -123,7 +136,7 @@ final class Sync: NSObject, ObservableObject {
     // MARK: on and off
 
     func start() {
-        guard engine == nil else { return }
+        guard Sync.available, engine == nil else { return }
         let database = CKContainer(identifier: Sync.containerID).privateCloudDatabase
         var config = CKSyncEngine.Configuration(database: database, stateSerialization: meta.state, delegate: self)
         config.automaticallySync = true
@@ -155,6 +168,7 @@ final class Sync: NSObject, ObservableObject {
 
     /// Everything Search keeps in iCloud, gone, for every device.
     func erase() {
+        guard Sync.available else { return }
         let engine = self.engine ?? CKSyncEngine(CKSyncEngine.Configuration(
             database: CKContainer(identifier: Sync.containerID).privateCloudDatabase,
             stateSerialization: meta.state, delegate: self
@@ -1031,7 +1045,9 @@ struct BookmarksView: View {
                 if nodes.isEmpty {
                     Text(Prefs.shared.sync
                          ? "No bookmarks yet. Add the page you're on; the ones you keep in Search on your Mac show here too."
-                         : "No bookmarks yet. Add the page you're on, or turn on sync to bring your Mac's.")
+                         : Sync.available
+                         ? "No bookmarks yet. Add the page you're on, or turn on sync to bring your Mac's."
+                         : "No bookmarks yet. Add the page you're on.")
                         .foregroundStyle(Palette.muted)
                 }
                 ForEach(nodes) { node in
